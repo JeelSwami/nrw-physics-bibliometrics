@@ -1,0 +1,962 @@
+<title>Two Readings</title>
+<style>
+:root{
+  --ground:#f6f7f8; --paper:#ffffff; --ink:#12161b; --ink-soft:#39414b;
+  --muted:#667080; --rule:#dce0e4; --rule-soft:#e9ecef;
+  --accent:#0e6e6a; --accent-soft:#0e6e6a1f;
+  --contrast:#b4522a; --contrast-soft:#b4522a1f;
+  --good:#2f6f4f; --warn:#8a6d1f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;
+  --measure:66ch; --dumblbl:142px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#101317; --paper:#161a1f; --ink:#e8ebee; --ink-soft:#bcc4cd;
+    --muted:#8b95a3; --rule:#262c33; --rule-soft:#1e242a;
+    --accent:#4fb3ac; --accent-soft:#4fb3ac26;
+    --contrast:#d97a4e; --contrast-soft:#d97a4e26;
+    --good:#6fb98f; --warn:#c9a942;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#101317; --paper:#161a1f; --ink:#e8ebee; --ink-soft:#bcc4cd;
+  --muted:#8b95a3; --rule:#262c33; --rule-soft:#1e242a;
+  --accent:#4fb3ac; --accent-soft:#4fb3ac26;
+  --contrast:#d97a4e; --contrast-soft:#d97a4e26;
+  --good:#6fb98f; --warn:#c9a942;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:var(--serif); font-size:17px; line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 24px}
+.col{max-width:var(--measure)}
+p,li{color:var(--ink-soft)}
+a{color:var(--accent); text-decoration-thickness:1px; text-underline-offset:2px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:2px}
+
+h1,h2,h3{color:var(--ink); text-wrap:balance; margin:0}
+h1{font-size:clamp(2.3rem,5.2vw,3.6rem); line-height:1.08; letter-spacing:-.015em; font-weight:600}
+h2{font-size:clamp(1.5rem,2.6vw,1.95rem); line-height:1.2; letter-spacing:-.01em; font-weight:600}
+h3{font-size:1.12rem; font-weight:600; line-height:1.3}
+
+.eyebrow{
+  font-family:var(--mono); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--muted); margin:0;
+}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.ror{text-transform:none; letter-spacing:0}
+.num{font-family:var(--mono); font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+
+/* the scale rule: a hairline with instrument ticks, marking section starts */
+.scale{position:relative; height:13px; margin:0 0 34px; border-top:1px solid var(--rule)}
+.scale::before{
+  content:""; position:absolute; inset:0 0 auto 0; height:7px;
+  background-image:repeating-linear-gradient(to right,var(--rule) 0 1px,transparent 1px 28px);
+}
+.scale::after{
+  content:""; position:absolute; top:0; left:0; width:56px; height:11px;
+  background-image:repeating-linear-gradient(to right,var(--accent) 0 1px,transparent 1px 14px);
+}
+
+section{padding:64px 0 8px}
+section.tight{padding-top:44px}
+header.masthead{padding:72px 0 24px}
+.standfirst{font-size:1.24rem; line-height:1.5; color:var(--ink-soft); margin:26px 0 0}
+.byline{margin-top:30px; font-family:var(--mono); font-size:.76rem; color:var(--muted); line-height:1.9}
+.byline b{color:var(--ink-soft); font-weight:500}
+
+/* stat strip */
+.stats{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr));
+  gap:1px; background:var(--rule); border:1px solid var(--rule); margin:44px 0 8px;
+}
+.stat{background:var(--paper); padding:18px 18px 16px}
+.stat .v{font-family:var(--mono); font-size:1.72rem; letter-spacing:-.03em; color:var(--ink); display:block; line-height:1.1}
+.stat .k{font-family:var(--mono); font-size:.68rem; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin-top:7px; display:block}
+
+/* generic panel */
+.panel{background:var(--paper); border:1px solid var(--rule); padding:26px; margin:30px 0}
+.note{
+  border-left:2px solid var(--accent); padding:2px 0 2px 18px; margin:26px 0;
+  font-size:.95rem; color:var(--ink-soft);
+}
+.note.warn{border-left-color:var(--contrast)}
+
+/* controls */
+.toggle{display:inline-flex; border:1px solid var(--rule); background:var(--paper); padding:3px; gap:3px}
+.toggle button{
+  font-family:var(--mono); font-size:.74rem; letter-spacing:.05em; text-transform:uppercase;
+  padding:8px 14px; border:0; background:transparent; color:var(--muted); cursor:pointer;
+}
+.toggle button[aria-pressed="true"]{background:var(--ink); color:var(--ground)}
+.toggle button:hover:not([aria-pressed="true"]){color:var(--ink)}
+
+/* ranking, the centrepiece */
+.rankhead{display:flex; flex-wrap:wrap; gap:18px; align-items:end; justify-content:space-between; margin-bottom:22px}
+.ranklist{position:relative; margin:0; padding:0; list-style:none; transition:height .5s cubic-bezier(.22,.61,.36,1)}
+.rankrow{
+  position:absolute; left:0; right:0; height:44px; display:grid;
+  grid-template-columns:34px minmax(112px,1.1fr) minmax(90px,3fr) 92px;
+  gap:12px; align-items:center;
+  transition:transform .58s cubic-bezier(.22,.61,.36,1);
+}
+.rankrow .r{font-family:var(--mono); font-size:.82rem; color:var(--muted); text-align:right}
+.rankrow .n{font-size:.94rem; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.rankrow .n small{font-family:var(--mono); font-size:.62rem; color:var(--muted); letter-spacing:.06em}
+.rankrow .track{height:9px; background:var(--rule-soft); position:relative}
+.rankrow .fill{position:absolute; inset:0 auto 0 0; background:var(--contrast); transition:width .58s cubic-bezier(.22,.61,.36,1),background .3s}
+.ranklist[data-mode="small"] .fill{background:var(--accent)}
+.rankrow .v{font-family:var(--mono); font-size:.88rem; white-space:nowrap; color:var(--ink); text-align:right; font-variant-numeric:tabular-nums}
+.rankrow .delta{font-family:var(--mono); font-size:.68rem; margin-left:6px}
+.up{color:var(--good)} .down{color:var(--contrast)}
+
+/* dumbbell */
+.dumb{margin-top:8px}
+.dumbrow{display:grid; grid-template-columns:var(--dumblbl) minmax(0,1fr); gap:14px; align-items:center; height:34px}
+.dumbrow .lbl{font-size:.9rem; color:var(--ink-soft); text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dumbtrack{position:relative; height:100%}
+.dumbtrack .bar{position:absolute; top:50%; height:3px; transform:translateY(-50%); background:var(--rule)}
+.dot{position:absolute; top:50%; width:11px; height:11px; border-radius:50%; transform:translate(-50%,-50%)}
+.dot.all{background:var(--contrast)} .dot.small{background:var(--accent)}
+.axisrow{display:grid; grid-template-columns:var(--dumblbl) minmax(0,1fr); gap:14px; margin-top:2px}
+.axis{position:relative; height:22px; border-top:1px solid var(--rule)}
+.axis span{position:absolute; top:4px; transform:translateX(-50%); font-family:var(--mono); font-size:.66rem; color:var(--muted)}
+.legend{display:flex; gap:20px; flex-wrap:wrap; font-family:var(--mono); font-size:.72rem; color:var(--muted); margin-top:16px}
+.legend i{width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:7px; vertical-align:middle}
+
+/* institution explorer */
+.instgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule)}
+.instbtn{
+  background:var(--paper); border:0; padding:13px 12px; text-align:left; cursor:pointer;
+  font-family:var(--serif); font-size:.9rem; color:var(--ink-soft); line-height:1.3;
+}
+.instbtn small{display:block; font-family:var(--mono); font-size:.64rem; color:var(--muted); margin-top:4px; letter-spacing:.05em}
+.instbtn:hover{background:var(--accent-soft); color:var(--ink)}
+.instbtn[aria-pressed="true"]{background:var(--ink); color:var(--ground)}
+.instbtn[aria-pressed="true"] small{color:var(--ground); opacity:.72}
+
+.card{border:1px solid var(--rule); background:var(--paper); padding:26px; margin-top:1px}
+.cardhead{display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:baseline; border-bottom:1px solid var(--rule); padding-bottom:16px; margin-bottom:20px}
+.cardmetrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(124px,1fr)); gap:22px}
+.metric .v{font-family:var(--mono); font-size:1.32rem; color:var(--ink); letter-spacing:-.02em; display:block}
+.metric .k{font-family:var(--mono); font-size:.65rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); display:block; margin-top:5px}
+.metric .sub{font-size:.78rem; color:var(--muted); display:block; margin-top:3px}
+.profbars{margin-top:24px; display:grid; gap:7px}
+.profrow{display:grid; grid-template-columns:minmax(200px,1.5fr) 2.6fr 44px; gap:12px; align-items:center; font-size:.84rem}
+.profrow .pt{color:var(--muted); text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.profrow .pb{height:8px; background:var(--rule-soft); position:relative}
+.profrow .pb i{position:absolute; inset:0 auto 0 0; background:var(--accent); display:block}
+.profrow .pv{font-family:var(--mono); font-size:.76rem; color:var(--ink-soft); text-align:right}
+
+/* tables */
+.tablewrap{overflow-x:auto; margin:26px 0; border:1px solid var(--rule); background:var(--paper)}
+table{border-collapse:collapse; width:100%; font-size:.87rem}
+th,td{padding:10px 14px; text-align:right; border-bottom:1px solid var(--rule-soft); white-space:nowrap}
+th{font-family:var(--mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:400; vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono); font-variant-numeric:tabular-nums; color:var(--ink-soft)}
+td:first-child{font-family:var(--serif); color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--accent-soft)}
+tr.hi td{background:var(--accent-soft)}
+
+/* open access stack */
+.oawrap,.oayearwrap{display:grid; grid-template-columns:34px 1fr; gap:8px}
+.oaaxis{display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end;
+  font-family:var(--mono); font-size:.62rem; color:var(--muted); padding-bottom:2px}
+.oastack{display:grid; grid-template-columns:repeat(11,1fr); gap:5px; align-items:end; height:210px; margin-top:10px}
+.oacol{display:flex; flex-direction:column-reverse; height:100%; cursor:default}
+.oacol i{display:block; width:100%}
+.oayears{display:grid; grid-template-columns:repeat(11,1fr); gap:5px; margin-top:8px}
+.oayears span{font-family:var(--mono); font-size:.62rem; color:var(--muted); text-align:center}
+
+/* faq */
+details{border-top:1px solid var(--rule); padding:15px 0}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer; font-size:1rem; color:var(--ink); list-style:none; display:flex; gap:14px; align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+"; font-family:var(--mono); color:var(--accent); flex:0 0 auto; line-height:1.6}
+details[open] summary::before{content:"\2212"}
+details p{margin:12px 0 4px 28px; font-size:.95rem}
+details p:last-child{margin-bottom:6px}
+
+footer{margin-top:80px; border-top:1px solid var(--rule); padding:40px 0 70px; font-size:.92rem}
+.refs{font-size:.87rem; line-height:1.72; padding-left:20px}
+.refs li{margin-bottom:9px}
+.lic{background:var(--paper); border:1px solid var(--rule); padding:22px 24px; margin:28px 0}
+
+.themebtn{
+  position:fixed; right:16px; bottom:16px; z-index:20;
+  font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase;
+  background:var(--paper); color:var(--muted); border:1px solid var(--rule); padding:9px 13px; cursor:pointer;
+}
+.themebtn:hover{color:var(--ink)}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .rankrow{grid-template-columns:26px minmax(76px,1.2fr) 2fr 78px; gap:8px}
+  :root{--dumblbl:96px}
+  .oastack{height:170px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important; animation:none !important}
+}
+</style>
+
+<button class="themebtn" id="themeToggle" type="button" aria-label="Switch colour theme">Theme</button>
+
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">Bibliometric report &nbsp;/&nbsp; OpenAlex &nbsp;/&nbsp; 2015 to 2025</p>
+  <h1>Two readings of the same physics</h1>
+  <p class="standfirst">
+    Thirteen research institutions in North Rhine-Westphalia, twenty six thousand physics
+    articles, eleven years. Rank them on citation impact and you get one answer. Set aside
+    the papers written by collaborations of fifty institutions or more and you get a
+    different answer, with almost no relationship to the first.
+  </p>
+  <p class="byline">
+    <b>Analysis and site</b> Jeel Swami<br>
+    <b>Data</b> OpenAlex, operated by OurResearch, released under CC0<br>
+    <b>Harvested</b> <span id="harvestDate" class="mono"></span>
+  </p>
+</header>
+
+<div class="stats" id="statStrip"></div>
+<p class="col" style="font-size:.84rem;color:var(--muted);margin-top:14px">
+  Peer reviewed articles classified by OpenAlex under Physics and Astronomy, published
+  2015 to 2025, with at least one author affiliated to one of the thirteen institutions.
+</p>
+
+<section id="method">
+  <div class="scale"></div>
+  <p class="eyebrow">The corpus</p>
+  <h2>What is counted, and what is quietly left out</h2>
+  <div class="col">
+    <p>
+      Every choice behind the number above narrows it, and each one is worth stating
+      before any of the results are read.
+    </p>
+    <p>
+      <b>The institutions</b> are the twelve North Rhine-Westphalia universities that run a
+      physics department, plus Forschungszentrum J&uuml;lich. All thirteen were checked against
+      the <a href="https://ror.org" target="_blank" rel="noopener">Research Organization Registry</a>:
+      active, and located in the state. Each department was checked against its own
+      university page. J&uuml;lich is not a university department and is marked separately
+      throughout, but leaving out the largest physics employer in the state would make the
+      regional picture meaningless.
+    </p>
+    <p>
+      <b>The discipline</b> is OpenAlex field 31, Physics and Astronomy. That is a
+      classification of each <i>work</i>, inferred from its text, not of the department that
+      produced it. A physicist publishing on a chemistry topic does not appear here, and a
+      chemist publishing on a physics topic does.
+    </p>
+    <p>
+      <b>The document type</b> is the research article. Conference papers, chapters,
+      editorials, datasets and standalone preprints are excluded, which is normal practice
+      in research evaluation and does remove real work from the count.
+    </p>
+    <div class="note warn">
+      <b>The caveat that matters most.</b> OpenAlex records affiliations at the level of the
+      whole university, never the department. There is no dependable way to separate the
+      physics department from the rest of the institution. What follows is the
+      physics-classified output of these institutions, which is close to, but not the same
+      as, the output of their physics departments. Every number on this page inherits that
+      gap.
+    </div>
+  </div>
+</section>
+
+<section id="traps" class="tight">
+  <p class="eyebrow">Data integrity</p>
+  <h2>Two traps that had to be cleared first</h2>
+  <div class="col">
+    <p>
+      Neither announces itself, and anyone repeating this work on OpenAlex will meet both.
+    </p>
+    <p>
+      <b>Author lists stop at one hundred.</b> The OpenAlex list endpoint returns at most a
+      hundred authorship entries per work. In physics that truncates constantly. It surfaced
+      because <span class="num" id="cappedNote"></span> articles appeared to carry no NRW
+      affiliation at all, which cannot be true of records selected by NRW affiliation.
+      Pulling those records individually, where nothing is truncated, the NRW authors turn up
+      at author positions 130, 442 and 523 in Planck and Gaia papers. The filter itself reads
+      the complete list, so the corpus is whole. Only the returned array is short.
+      Rebuilding institution membership from those arrays would have undercounted RWTH Aachen
+      by twenty six percent, so membership here comes from one query per institution instead.
+    </p>
+    <p>
+      <b>Field weighted citation impact has a broken tail.</b> FWCI is citations received over
+      citations expected for work of the same year, type and subfield, so 1.0 is the world
+      average. The corpus holds a 2024 paper with two citations and an FWCI near twenty
+      thousand, which is an accident in the denominator rather than a fact about the paper.
+      One record like that sets the mean for thousands. Medians are used throughout.
+    </p>
+    <div class="note">
+      A related point about the citation decile. OpenAlex flags each work as being in the top
+      ten percent or not. Across every physics article published worldwide in this window that
+      flag is set on about eighteen percent of them, not ten, because it is normalised against
+      a pool wider than physics. It is read here against that measured baseline, and it is not
+      interchangeable with the PP(top 10%) indicator used in the Leiden Ranking.
+    </div>
+  </div>
+  <div class="tablewrap" id="baselineTable"></div>
+  <p class="col" style="font-size:.84rem;color:var(--muted)">
+    The NRW set is 1.9 percent of world physics output and 19 percent of German physics
+    output over these eleven years.
+  </p>
+</section>
+
+<section id="ranking">
+  <div class="scale"></div>
+  <p class="eyebrow">The central result</p>
+  <h2>The ranking depends on one decision nobody writes down</h2>
+  <div class="col">
+    <p>
+      Below, the thirteen institutions are ordered by the share of their articles sitting in
+      the OpenAlex top citation decile. The switch changes one thing: whether articles with
+      fifty or more contributing institutions are counted.
+    </p>
+    <p>
+      Neither setting is the correct one. Counting everything says an institution's record
+      properly includes its share of a discovery machine. Counting only smaller teams says a
+      department should be judged on work its own people can be held accountable for. Both
+      are defensible, different evaluation offices choose differently, and the choice is
+      usually buried in a footnote. Flip the switch and watch what it costs.
+    </p>
+  </div>
+
+  <div class="panel">
+    <div class="rankhead">
+      <div>
+        <p class="eyebrow" style="margin-bottom:6px">Counting</p>
+        <div class="toggle" role="group" aria-label="Which articles to count">
+          <button type="button" id="btnAll" aria-pressed="true">All articles</button>
+          <button type="button" id="btnSmall" aria-pressed="false">Teams under 50 institutions</button>
+        </div>
+      </div>
+      <p class="mono" style="font-size:.72rem;color:var(--muted);margin:0;max-width:30ch;line-height:1.6">
+        Share of articles in the OpenAlex top citation decile
+      </p>
+    </div>
+    <ul class="ranklist" id="rankList" data-mode="all"></ul>
+    <p class="mono" style="font-size:.7rem;color:var(--muted);margin-top:18px" id="rankFoot"></p>
+  </div>
+
+  <div class="col">
+    <p>
+      For Cologne, D&uuml;sseldorf, Bielefeld, Duisburg-Essen and Paderborn almost nothing moves.
+      Those departments publish in small teams and their citation profile is their own. For
+      Siegen, Wuppertal and Dortmund the gap runs to twenty or thirty percentage points.
+      Dortmund falls from third to tenth. Bielefeld climbs from tenth to fourth.
+    </p>
+    <p>
+      Across all thirteen, the rank correlation between the two orderings is
+      <span class="num" id="rhoInline"></span>. With thirteen institutions that is not
+      distinguishable from chance at any conventional threshold
+      (<span class="mono" id="pInline"></span>).
+    </p>
+    <div class="note">
+      This is not evidence that anybody is inflating anything, and it is not an argument that
+      large-collaboration work counts for less. A place in ATLAS or IceCube is earned,
+      expensive, and frequently the entire point of the department. The finding is narrower
+      and more awkward: a citation ranking of these thirteen institutions is not a stable
+      quantity. It is a function of a decision made silently by whoever built the table.
+      That is the first principle of the
+      <a href="https://doi.org/10.1038/520429a" target="_blank" rel="noopener">Leiden Manifesto</a>
+      in one chart. Quantitative evaluation should inform expert judgement, not stand in for it.
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="eyebrow" style="margin-bottom:4px">Both readings at once</p>
+    <h3 style="margin-bottom:18px">The gap is the part of the profile that rests on large collaborations</h3>
+    <div class="dumb" id="dumbbell"></div>
+    <div class="legend">
+      <span><i style="background:var(--contrast)"></i>All articles</span>
+      <span><i style="background:var(--accent)"></i>Teams under 50 institutions</span>
+      <span><i style="background:var(--muted);border-radius:0;height:2px;width:16px"></i>German physics average, 36.7</span>
+    </div>
+  </div>
+</section>
+
+<section id="explorer">
+  <div class="scale"></div>
+  <p class="eyebrow">Institution by institution</p>
+  <h2>What each place actually works on</h2>
+  <div class="col">
+    <p>
+      Pick an institution. The subfield split underneath is the strongest evidence that this
+      corpus describes something real: it was never fitted or tuned, yet it reproduces what
+      each department says about itself on its own website. Siegen and Wuppertal come out near
+      eighty percent nuclear and high energy physics, and both name particle physics as a core
+      area. Paderborn comes out at sixty nine percent atomic, molecular and optical physics,
+      and leads its department page with optoelectronics and photonics. Cologne is the most
+      astronomy-heavy of the thirteen.
+    </p>
+  </div>
+  <div class="instgrid" id="instGrid"></div>
+  <div class="card" id="instCard"></div>
+</section>
+
+<section id="network">
+  <div class="scale"></div>
+  <p class="eyebrow">Inside the region</p>
+  <h2>Which of these partnerships are real</h2>
+  <div class="col">
+    <p>
+      Seventy four of the seventy eight possible pairs among these thirteen institutions share
+      at least one article. Read literally that is a densely connected regional system. Read
+      literally it is also close to meaningless, because two groups who both belong to CMS will
+      co-author several hundred papers without ever having met.
+    </p>
+    <p>
+      Ranked on every shared article, the leading pair is Bonn and Dortmund with over eleven
+      hundred joint papers. Restrict to teams under fifty institutions and that pair has
+      thirty nine. Their partnership is shared collaboration membership, not a working
+      relationship.
+    </p>
+  </div>
+  <div class="panel">
+    <div class="rankhead">
+      <div>
+        <p class="eyebrow" style="margin-bottom:6px">Ranked on</p>
+        <div class="toggle" role="group" aria-label="Which shared articles to rank on">
+          <button type="button" id="btnPairAll" aria-pressed="true">All shared articles</button>
+          <button type="button" id="btnPairSmall" aria-pressed="false">Teams under 50 institutions</button>
+        </div>
+      </div>
+    </div>
+    <ul class="ranklist" id="pairList" data-mode="all"></ul>
+  </div>
+  <div class="col">
+    <p>
+      Switch the ranking and Forschungszentrum J&uuml;lich with RWTH Aachen comes first by a wide
+      margin, holding roughly seven hundred of its eight hundred and fifty shared papers. That
+      is the <a href="https://www.jara.org/en/" target="_blank" rel="noopener">J&uuml;lich Aachen
+      Research Alliance</a>, established in 2007 and unusual in Germany as a standing joint
+      structure between a university and a non-university research centre. J&uuml;lich with Bonn,
+      and Bochum with Bonn, hold up in the same way. Those are collaborations in the ordinary
+      sense of the word, and a co-authorship count that does not separate the two kinds will
+      confidently point at the wrong ones.
+    </p>
+  </div>
+</section>
+
+<section id="reach">
+  <div class="scale"></div>
+  <p class="eyebrow">Reach</p>
+  <h2>Wired into the instruments</h2>
+  <div class="col">
+    <p>
+      Three quarters of these articles carry authors from more than one country. The
+      distribution of team sizes has two humps: most articles come from a handful of
+      institutions, the median being five, and then a second population past fifty
+      institutions that makes up sixteen percent of the corpus, with a tail reaching beyond
+      two thousand. Cronin named that pattern hyperauthorship a quarter of a century ago and
+      the questions he raised about credit and accountability are still open.
+    </p>
+  </div>
+  <div class="tablewrap" id="megaTable"></div>
+  <div class="col">
+    <div class="note warn">
+      Read that table carefully, because it is easy to overclaim. It does not say NRW produces
+      most of the world's large-collaboration physics. It says NRW groups are <i>present on</i>
+      most of the papers involving more than two hundred institutions, which is a statement
+      about how thoroughly the region is wired into international infrastructure and says
+      nothing at all about how much of the work it did.
+    </div>
+  </div>
+  <div class="tablewrap" id="countryTable"></div>
+  <div class="col">
+    <p style="font-size:.84rem;color:var(--muted)">
+      Counted once per NRW institution, so an article shared by two of them counts twice. The
+      ordering tracks the membership lists of the large collaborations. Poland, Sweden, Brazil
+      and Australia sit higher than economic size alone would put them, and all four are
+      heavily represented in exactly the collaborations NRW belongs to.
+    </p>
+  </div>
+</section>
+
+<section id="oa">
+  <div class="scale"></div>
+  <p class="eyebrow">Access</p>
+  <h2>The clearest trend in the data</h2>
+  <div class="col">
+    <p>
+      Openly readable output rises from seventy seven percent to ninety percent. Physics began
+      from a high base thanks to arXiv, so the interesting movement is not the total but what
+      it is made of. Bronze, meaning free to read on the publisher's site with no licence and
+      no promise it stays free, collapses from twenty five percent to three. Hybrid climbs from
+      eight percent to thirty five. Diamond, free to read and free to publish, rises from
+      fourteen to twenty four percent.
+    </p>
+  </div>
+  <div class="panel">
+    <div class="oawrap"><div class="oaaxis"><span>100</span><span>50</span><span>0</span></div><div class="oastack" id="oaStack"></div></div>
+    <div class="oayearwrap"><div class="oaaxis"></div><div class="oayears" id="oaYears"></div></div>
+    <div class="legend" id="oaLegend"></div>
+  </div>
+  <div class="col">
+    <p>
+      The hybrid rise lines up in time with Germany's national publisher agreements through
+      <a href="https://deal-konsortium.de/en/agreements" target="_blank" rel="noopener">Projekt DEAL</a>,
+      signed with Wiley in 2019, Springer Nature in 2020 and Elsevier in 2023. The alignment is
+      clear and this analysis cannot show that DEAL caused it, only that the shift happened
+      alongside it. Green falling from twenty six to thirteen percent is mostly bookkeeping:
+      OpenAlex reports one best status per work, so a paper both on arXiv and open at the
+      publisher now counts as hybrid rather than green.
+    </p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="scale"></div>
+  <p class="eyebrow">Questions</p>
+  <h2>For researchers weighing up a move</h2>
+  <div class="col">
+    <p style="margin-bottom:26px">
+      These are the questions this dataset can and cannot answer for someone deciding where to
+      apply. Where the honest answer is that the data does not know, that is what it says.
+    </p>
+  </div>
+  <div id="faq"></div>
+</section>
+
+<section id="limits" class="tight">
+  <p class="eyebrow">Limits</p>
+  <h2>What this cannot tell you</h2>
+  <div class="col">
+    <ol>
+      <li><b>These are institutions, not departments.</b> OpenAlex records affiliations at
+        university level. Physics-classified output is a good proxy for a physics department
+        and not the same thing.</li>
+      <li><b>Counting is whole, not fractional.</b> A paper with three hundred institutions
+        counts once for each NRW institution on it, exactly as a two-author paper does.
+        Fractional counting would move most numbers here and is a well studied alternative.</li>
+      <li><b>Citation windows are still open.</b> FWCI counts four years. Articles from 2023
+        onward have not had them, so their citation figures are provisional and will rise.</li>
+      <li><b>Coverage is good, not perfect.</b> OpenAlex is a superset of Scopus for most
+        purposes, with documented gaps in reference completeness and metadata accuracy.</li>
+      <li><b>Size is not quality, and neither is a citation count.</b> Nothing here measures
+        teaching, instrument building, software, training, or physics that has not been cited
+        yet.</li>
+      <li><b>The database moves.</b> Re-running the harvest in a month gives slightly different
+        numbers. During this work one paper's FWCI changed between two queries a day apart.</li>
+    </ol>
+    <p>
+      None of that makes the exercise pointless. It makes it an input to a conversation with
+      people who know the departments, which is the most any bibliometric report should claim.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="scale"></div>
+  <p class="eyebrow">Credit where it is owed</p>
+  <h2>Acknowledgements and sources</h2>
+  <div class="col">
+    <p>
+      This analysis rests on data and infrastructure built and maintained by other people.
+      Naming them is the least the work owes them.
+    </p>
+    <p>
+      <b>OpenAlex</b>, built and run by <a href="https://ourresearch.org" target="_blank" rel="noopener">OurResearch</a>,
+      supplied every publication record on this page. The corpus is released under CC0 and the
+      API is free to use. None of this would exist without it.
+    </p>
+    <p>
+      <b>ROR</b>, the Research Organization Registry, confirmed that all thirteen institutions
+      are active and in North Rhine-Westphalia. <b>Crossref</b> verified the bibliographic
+      details of every reference below. <b>The thirteen institutions</b> publish the
+      descriptions of their own research priorities that the subfield profiles are checked
+      against.
+    </p>
+    <p><b>Method follows the scientometrics literature:</b></p>
+    <ol class="refs">
+      <li>Priem, J., Piwowar, H., and Orr, R. (2022). OpenAlex: A fully-open index of scholarly
+        works, authors, venues, institutions, and concepts.
+        <a href="https://arxiv.org/abs/2205.01833" target="_blank" rel="noopener">arXiv:2205.01833</a></li>
+      <li>Hicks, D., Wouters, P., Waltman, L., de Rijcke, S., and Rafols, I. (2015).
+        Bibliometrics: The Leiden Manifesto for research metrics. <i>Nature</i>, 520(7548),
+        429 to 431. <a href="https://doi.org/10.1038/520429a" target="_blank" rel="noopener">doi:10.1038/520429a</a></li>
+      <li>Cronin, B. (2001). Hyperauthorship: A postmodern perversion or evidence of a structural
+        shift in scholarly communication practices? <i>Journal of the American Society for
+        Information Science and Technology</i>, 52(7), 558 to 569.
+        <a href="https://doi.org/10.1002/asi.1097" target="_blank" rel="noopener">doi:10.1002/asi.1097</a></li>
+      <li>Waltman, L., and van Eck, N. J. (2015). Field-normalized citation impact indicators and
+        the choice of an appropriate counting method. <i>Journal of Informetrics</i>, 9(4),
+        872 to 894. <a href="https://doi.org/10.1016/j.joi.2015.08.001" target="_blank" rel="noopener">doi:10.1016/j.joi.2015.08.001</a></li>
+      <li>Waltman, L. (2016). A review of the literature on citation impact indicators.
+        <i>Journal of Informetrics</i>, 10(2), 365 to 391.
+        <a href="https://doi.org/10.1016/j.joi.2016.02.007" target="_blank" rel="noopener">doi:10.1016/j.joi.2016.02.007</a></li>
+      <li>Visser, M., van Eck, N. J., and Waltman, L. (2021). Large-scale comparison of
+        bibliographic data sources. <i>Quantitative Science Studies</i>, 2(1), 20 to 41.
+        <a href="https://doi.org/10.1162/qss_a_00112" target="_blank" rel="noopener">doi:10.1162/qss_a_00112</a></li>
+      <li>Alperin, J. P., Portenoy, J., Demes, K., Larivi&egrave;re, V., and Haustein, S. (2024). An
+        analysis of the suitability of OpenAlex for bibliometric analyses.
+        <a href="https://arxiv.org/abs/2404.17663" target="_blank" rel="noopener">arXiv:2404.17663</a></li>
+      <li>Culbert, J. H., Hobert, A., Jahn, N., Haupka, N., Schmidt, M., Donner, P., and Mayr, P.
+        (2025). Reference coverage analysis of OpenAlex compared to Web of Science and Scopus.
+        <i>Scientometrics</i>, 130(4), 2475 to 2492.
+        <a href="https://doi.org/10.1007/s11192-025-05293-3" target="_blank" rel="noopener">doi:10.1007/s11192-025-05293-3</a></li>
+      <li>San Francisco Declaration on Research Assessment, 2013.
+        <a href="https://sfdora.org" target="_blank" rel="noopener">sfdora.org</a></li>
+    </ol>
+    <p>
+      <b>Software.</b> Python, pandas, NumPy, SciPy, Matplotlib, Jupyter and requests, all
+      maintained by volunteers and worth naming. Claude Code assisted with drafting and code
+      review. The analysis design, the methodological decisions and the conclusions are mine.
+    </p>
+
+    <div class="lic">
+      <p class="eyebrow" style="margin-bottom:10px">Licence and reuse</p>
+      <p style="margin-top:0">
+        <b>The underlying OpenAlex data is CC0 and stays CC0.</b> I cannot and do not place any
+        restriction on it. Credit for that data belongs to OurResearch and to the thousands of
+        institutions whose records make it up.
+      </p>
+      <p>
+        <b>My work</b>, meaning the analysis design, the code, the figures, the writing and this
+        site, is free to use for study, teaching and other non-commercial research. Commercial
+        use needs my permission first. If you use the analysis or reproduce figures, please cite
+        this project and OpenAlex, and please ask before building it into anything commercial.
+        Full terms sit in <span class="mono">LICENSE</span> and
+        <span class="mono">LICENSE-CONTENT</span> in the repository.
+      </p>
+      <p style="margin-bottom:0">
+        Built by <b>Jeel Swami</b>. Notebook, harvest scripts and data tables are in the
+        <a href="https://github.com/JeelSwami/nrw-physics-bibliometrics" target="_blank" rel="noopener">GitHub repository</a>,
+        so every number here can be checked, argued with, or re-run against a fresher snapshot.
+      </p>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script id="analysis-data" type="application/json">{"meta":{"harvested_utc":"2026-08-18T20:15:22Z","aggregates_harvested_utc":"2026-08-19T14:22:46Z","filter":"authorships.institutions.lineage:I887968799|I135140700|I904495901|I200332995|I62318514|I44260953|I180923762|I22465464|I206895457|I167360494|I206945453|I20121455|I171892758,primary_topic.field.id:fields/31,publication_year:2015-2025,type:article","n_works":26548,"years":[2015,2025],"source":"OpenAlex (https://openalex.org), CC0"},"institutions":[{"key":"Bonn","city":"Bonn","kind":"university","openalex":"I135140700","ror":"041nas322","articles":5441,"by_year":{"2015":536,"2016":482,"2017":505,"2018":488,"2019":440,"2020":472,"2021":488,"2022":437,"2023":506,"2024":519,"2025":568},"mega_share":31.3,"median_inst":12,"intl_pct":88.3,"oa_pct":92.4,"median_fwci_all":2.78,"median_fwci_small":2.35,"top10_all":56.6,"top10_small":48.4,"rank_all":4,"rank_small":1,"profile":{"Nuclear and High Energy Physics":51.2,"Atomic and Molecular Physics, and Optics":8.0,"Astronomy and Astrophysics":34.5,"Condensed Matter Physics":1.5,"Statistical and Nonlinear Physics":2.1,"Radiation":0.7,"Instrumentation":1.9,"Acoustics and Ultrasonics":0.1}},{"key":"RWTH Aachen","city":"Aachen","kind":"university","openalex":"I887968799","ror":"04xfq0f34","articles":4941,"by_year":{"2015":351,"2016":413,"2017":423,"2018":466,"2019":426,"2020":498,"2021":513,"2022":437,"2023":423,"2024":431,"2025":560},"mega_share":38.7,"median_inst":7,"intl_pct":75.0,"oa_pct":88.8,"median_fwci_all":2.36,"median_fwci_small":1.35,"top10_all":52.4,"top10_small":35.9,"rank_all":5,"rank_small":7,"profile":{"Nuclear and High Energy Physics":59.3,"Atomic and Molecular Physics, and Optics":17.6,"Astronomy and Astrophysics":6.1,"Condensed Matter Physics":7.5,"Statistical and Nonlinear Physics":5.5,"Radiation":3.3,"Instrumentation":0.7,"Acoustics and Ultrasonics":0.0}},{"key":"FZ Juelich","city":"Juelich","kind":"research centre","openalex":"I171892758","ror":"02nv7yv05","articles":4500,"by_year":{"2015":399,"2016":396,"2017":402,"2018":355,"2019":418,"2020":463,"2021":487,"2022":383,"2023":332,"2024":369,"2025":496},"mega_share":6.9,"median_inst":5,"intl_pct":74.5,"oa_pct":84.2,"median_fwci_all":1.62,"median_fwci_small":1.56,"top10_all":40.1,"top10_small":38.4,"rank_all":9,"rank_small":5,"profile":{"Nuclear and High Energy Physics":42.4,"Atomic and Molecular Physics, and Optics":33.0,"Astronomy and Astrophysics":4.0,"Condensed Matter Physics":12.9,"Statistical and Nonlinear Physics":2.2,"Radiation":5.4,"Instrumentation":0.0,"Acoustics and Ultrasonics":0.1}},{"key":"Bochum","city":"Bochum","kind":"university","openalex":"I904495901","ror":"04tsk2644","articles":3685,"by_year":{"2015":341,"2016":293,"2017":267,"2018":262,"2019":300,"2020":326,"2021":362,"2022":326,"2023":358,"2024":418,"2025":432},"mega_share":27.7,"median_inst":7,"intl_pct":84.4,"oa_pct":84.4,"median_fwci_all":1.68,"median_fwci_small":1.43,"top10_all":40.5,"top10_small":34.3,"rank_all":7,"rank_small":9,"profile":{"Nuclear and High Energy Physics":43.4,"Atomic and Molecular Physics, and Optics":21.5,"Astronomy and Astrophysics":27.1,"Condensed Matter Physics":3.3,"Statistical and Nonlinear Physics":2.2,"Radiation":1.0,"Instrumentation":1.3,"Acoustics and Ultrasonics":0.1}},{"key":"Koeln","city":"Cologne","kind":"university","openalex":"I180923762","ror":"00rcxh774","articles":3360,"by_year":{"2015":301,"2016":298,"2017":306,"2018":330,"2019":370,"2020":357,"2021":349,"2022":273,"2023":254,"2024":264,"2025":258},"mega_share":1.0,"median_inst":6,"intl_pct":85.1,"oa_pct":82.6,"median_fwci_all":1.71,"median_fwci_small":1.7,"top10_all":35.9,"top10_small":35.5,"rank_all":11,"rank_small":8,"profile":{"Nuclear and High Energy Physics":16.0,"Atomic and Molecular Physics, and Optics":20.8,"Astronomy and Astrophysics":47.1,"Condensed Matter Physics":9.5,"Statistical and Nonlinear Physics":3.2,"Radiation":2.6,"Instrumentation":0.7,"Acoustics and Ultrasonics":0.1}},{"key":"Muenster","city":"Muenster","kind":"university","openalex":"I22465464","ror":"00pd74e08","articles":3032,"by_year":{"2015":191,"2016":220,"2017":268,"2018":249,"2019":296,"2020":278,"2021":294,"2022":302,"2023":326,"2024":320,"2025":288},"mega_share":33.5,"median_inst":7,"intl_pct":77.0,"oa_pct":79.8,"median_fwci_all":1.7,"median_fwci_small":1.39,"top10_all":43.2,"top10_small":33.1,"rank_all":6,"rank_small":11,"profile":{"Nuclear and High Energy Physics":49.0,"Atomic and Molecular Physics, and Optics":16.0,"Astronomy and Astrophysics":17.8,"Condensed Matter Physics":11.8,"Statistical and Nonlinear Physics":4.0,"Radiation":1.0,"Instrumentation":0.3,"Acoustics and Ultrasonics":0.1}},{"key":"Dortmund","city":"Dortmund","kind":"university","openalex":"I200332995","ror":"01k97gp34","articles":2815,"by_year":{"2015":248,"2016":264,"2017":280,"2018":278,"2019":233,"2020":231,"2021":231,"2022":196,"2023":305,"2024":278,"2025":271},"mega_share":56.9,"median_inst":75,"intl_pct":87.6,"oa_pct":92.8,"median_fwci_all":3.04,"median_fwci_small":1.3,"top10_all":60.4,"top10_small":33.8,"rank_all":3,"rank_small":10,"profile":{"Nuclear and High Energy Physics":71.4,"Atomic and Molecular Physics, and Optics":17.0,"Astronomy and Astrophysics":4.2,"Condensed Matter Physics":3.4,"Statistical and Nonlinear Physics":1.7,"Radiation":2.0,"Instrumentation":0.2,"Acoustics and Ultrasonics":0.1}},{"key":"Wuppertal","city":"Wuppertal","kind":"university","openalex":"I167360494","ror":"00613ak93","articles":1869,"by_year":{"2015":173,"2016":168,"2017":161,"2018":177,"2019":154,"2020":159,"2021":157,"2022":118,"2023":189,"2024":212,"2025":201},"mega_share":60.4,"median_inst":100,"intl_pct":87.9,"oa_pct":91.9,"median_fwci_all":3.91,"median_fwci_small":1.42,"top10_all":65.3,"top10_small":38.3,"rank_all":2,"rank_small":6,"profile":{"Nuclear and High Energy Physics":80.0,"Atomic and Molecular Physics, and Optics":9.7,"Astronomy and Astrophysics":4.5,"Condensed Matter Physics":1.7,"Statistical and Nonlinear Physics":2.9,"Radiation":1.0,"Instrumentation":0.3,"Acoustics and Ultrasonics":0.0}},{"key":"Siegen","city":"Siegen","kind":"university","openalex":"I206895457","ror":"02azyry73","articles":1614,"by_year":{"2015":167,"2016":158,"2017":140,"2018":160,"2019":123,"2020":141,"2021":135,"2022":108,"2023":181,"2024":156,"2025":145},"mega_share":57.2,"median_inst":220,"intl_pct":85.5,"oa_pct":92.8,"median_fwci_all":4.26,"median_fwci_small":1.96,"top10_all":68.5,"top10_small":46.6,"rank_all":1,"rank_small":2,"profile":{"Nuclear and High Energy Physics":79.9,"Atomic and Molecular Physics, and Optics":10.5,"Astronomy and Astrophysics":2.5,"Condensed Matter Physics":0.5,"Statistical and Nonlinear Physics":2.5,"Radiation":2.2,"Instrumentation":1.9,"Acoustics and Ultrasonics":0.1}},{"key":"Duisburg-Essen","city":"Duisburg/Essen","kind":"university","openalex":"I62318514","ror":"04mz5ra38","articles":1015,"by_year":{"2015":87,"2016":75,"2017":110,"2018":76,"2019":86,"2020":76,"2021":109,"2022":109,"2023":106,"2024":96,"2025":85},"mega_share":0.7,"median_inst":3,"intl_pct":58.3,"oa_pct":79.0,"median_fwci_all":1.11,"median_fwci_small":1.1,"top10_all":22.1,"top10_small":21.7,"rank_all":12,"rank_small":13,"profile":{"Nuclear and High Energy Physics":3.3,"Atomic and Molecular Physics, and Optics":55.4,"Astronomy and Astrophysics":16.6,"Condensed Matter Physics":10.0,"Statistical and Nonlinear Physics":7.6,"Radiation":5.2,"Instrumentation":2.0,"Acoustics and Ultrasonics":0.0}},{"key":"Bielefeld","city":"Bielefeld","kind":"university","openalex":"I20121455","ror":"02hpadn98","articles":1006,"by_year":{"2015":113,"2016":76,"2017":88,"2018":85,"2019":102,"2020":101,"2021":114,"2022":73,"2023":78,"2024":73,"2025":103},"mega_share":1.9,"median_inst":3,"intl_pct":66.7,"oa_pct":81.9,"median_fwci_all":1.71,"median_fwci_small":1.65,"top10_all":40.0,"top10_small":39.2,"rank_all":10,"rank_small":4,"profile":{"Nuclear and High Energy Physics":31.8,"Atomic and Molecular Physics, and Optics":31.0,"Astronomy and Astrophysics":23.6,"Condensed Matter Physics":5.4,"Statistical and Nonlinear Physics":7.2,"Radiation":0.5,"Instrumentation":0.3,"Acoustics and Ultrasonics":0.3}},{"key":"Duesseldorf","city":"Duesseldorf","kind":"university","openalex":"I44260953","ror":"024z2rq82","articles":937,"by_year":{"2015":65,"2016":94,"2017":76,"2018":82,"2019":96,"2020":91,"2021":90,"2022":87,"2023":76,"2024":99,"2025":81},"mega_share":0.7,"median_inst":3,"intl_pct":63.9,"oa_pct":78.8,"median_fwci_all":1.7,"median_fwci_small":1.7,"top10_all":40.2,"top10_small":39.9,"rank_all":8,"rank_small":3,"profile":{"Nuclear and High Energy Physics":29.5,"Atomic and Molecular Physics, and Optics":34.6,"Astronomy and Astrophysics":6.7,"Condensed Matter Physics":21.2,"Statistical and Nonlinear Physics":5.1,"Radiation":2.6,"Instrumentation":0.1,"Acoustics and Ultrasonics":0.2}},{"key":"Paderborn","city":"Paderborn","kind":"university","openalex":"I206945453","ror":"058kzsd48","articles":591,"by_year":{"2015":52,"2016":60,"2017":65,"2018":48,"2019":35,"2020":60,"2021":58,"2022":63,"2023":51,"2024":43,"2025":56},"mega_share":0.5,"median_inst":3,"intl_pct":54.0,"oa_pct":69.7,"median_fwci_all":1.04,"median_fwci_small":1.03,"top10_all":22.0,"top10_small":21.8,"rank_all":13,"rank_small":12,"profile":{"Nuclear and High Energy Physics":1.2,"Atomic and Molecular Physics, and Optics":69.0,"Astronomy and Astrophysics":2.5,"Condensed Matter Physics":8.6,"Statistical and Nonlinear Physics":13.2,"Radiation":2.2,"Instrumentation":1.7,"Acoustics and Ultrasonics":1.5}}],"region_by_year":{"2015":2416,"2016":2380,"2017":2461,"2018":2402,"2019":2413,"2020":2468,"2021":2601,"2022":2241,"2023":2281,"2024":2315,"2025":2570},"oa_by_year":{"2015":76.6,"2016":79.3,"2017":80.5,"2018":80.7,"2019":83.5,"2020":86.4,"2021":88.0,"2022":86.6,"2023":83.0,"2024":85.8,"2025":89.8},"oa_status_by_year":{"2015":{"closed":23.4,"bronze":25.0,"green":25.6,"hybrid":8.2,"gold":3.4,"diamond":14.4},"2016":{"closed":20.7,"bronze":22.8,"green":28.6,"hybrid":9.4,"gold":5.3,"diamond":13.2},"2017":{"closed":19.5,"bronze":22.9,"green":28.0,"hybrid":8.8,"gold":7.2,"diamond":13.7},"2018":{"closed":19.3,"bronze":18.2,"green":27.8,"hybrid":14.4,"gold":5.3,"diamond":15.2},"2019":{"closed":16.5,"bronze":15.9,"green":28.6,"hybrid":19.4,"gold":7.2,"diamond":12.4},"2020":{"closed":13.6,"bronze":15.0,"green":25.9,"hybrid":22.7,"gold":10.4,"diamond":12.4},"2021":{"closed":12.0,"bronze":13.8,"green":23.5,"hybrid":26.3,"gold":11.6,"diamond":12.7},"2022":{"closed":13.4,"bronze":5.3,"green":17.0,"hybrid":26.5,"gold":16.4,"diamond":21.5},"2023":{"closed":17.0,"bronze":6.4,"green":10.0,"hybrid":27.8,"gold":16.4,"diamond":22.4},"2024":{"closed":14.2,"bronze":1.8,"green":8.0,"hybrid":33.0,"gold":17.8,"diamond":25.2},"2025":{"closed":10.2,"bronze":3.2,"green":12.9,"hybrid":34.9,"gold":15.1,"diamond":23.6}},"pairs":[{"a":"Bielefeld","b":"Bochum","all":60,"small team":49,"small team %":81.7},{"a":"Bielefeld","b":"Bonn","all":17,"small team":15,"small team %":88.2},{"a":"Bielefeld","b":"Dortmund","all":4,"small team":3,"small team %":75.0},{"a":"Bielefeld","b":"Duisburg-Essen","all":5,"small team":5,"small team %":100.0},{"a":"Bielefeld","b":"FZ Juelich","all":12,"small team":12,"small team %":100.0},{"a":"Bielefeld","b":"Koeln","all":1,"small team":1,"small team %":100.0},{"a":"Bielefeld","b":"Muenster","all":14,"small team":12,"small team %":85.7},{"a":"Bielefeld","b":"Paderborn","all":4,"small team":4,"small team %":100.0},{"a":"Bielefeld","b":"RWTH Aachen","all":4,"small team":3,"small team %":75.0},{"a":"Bielefeld","b":"Wuppertal","all":3,"small team":2,"small team %":66.7},{"a":"Bochum","b":"Bonn","all":406,"small team":261,"small team %":64.3},{"a":"Bochum","b":"Dortmund","all":327,"small team":84,"small team %":25.7},{"a":"Bochum","b":"Duesseldorf","all":11,"small team":11,"small team %":100.0},{"a":"Bochum","b":"Duisburg-Essen","all":43,"small team":43,"small team %":100.0},{"a":"Bochum","b":"FZ Juelich","all":147,"small team":135,"small team %":91.8},{"a":"Bochum","b":"Koeln","all":19,"small team":19,"small team %":100.0},{"a":"Bochum","b":"Muenster","all":701,"small team":53,"small team %":7.6},{"a":"Bochum","b":"Paderborn","all":37,"small team":37,"small team %":100.0},{"a":"Bochum","b":"RWTH Aachen","all":310,"small team":74,"small team %":23.9},{"a":"Bochum","b":"Siegen","all":5,"small team":2,"small team %":40.0},{"a":"Bochum","b":"Wuppertal","all":178,"small team":44,"small team %":24.7},{"a":"Bonn","b":"Dortmund","all":1163,"small team":39,"small team %":3.4},{"a":"Bonn","b":"Duesseldorf","all":2,"small team":2,"small team %":100.0},{"a":"Bonn","b":"Duisburg-Essen","all":9,"small team":8,"small team %":88.9},{"a":"Bonn","b":"FZ Juelich","all":486,"small team":390,"small team %":80.2},{"a":"Bonn","b":"Koeln","all":98,"small team":98,"small team %":100.0},{"a":"Bonn","b":"Muenster","all":311,"small team":36,"small team %":11.6},{"a":"Bonn","b":"Paderborn","all":3,"small team":3,"small team %":100.0},{"a":"Bonn","b":"RWTH Aachen","all":464,"small team":68,"small team %":14.7},{"a":"Bonn","b":"Siegen","all":845,"small team":16,"small team %":1.9},{"a":"Bonn","b":"Wuppertal","all":909,"small team":64,"small team %":7.0},{"a":"Dortmund","b":"Duesseldorf","all":2,"small team":2,"small team %":100.0},{"a":"Dortmund","b":"Duisburg-Essen","all":13,"small team":12,"small team %":92.3},{"a":"Dortmund","b":"FZ Juelich","all":23,"small team":19,"small team %":82.6},{"a":"Dortmund","b":"Koeln","all":17,"small team":17,"small team %":100.0},{"a":"Dortmund","b":"Muenster","all":180,"small team":44,"small team %":24.4},{"a":"Dortmund","b":"Paderborn","all":38,"small team":38,"small team %":100.0},{"a":"Dortmund","b":"RWTH Aachen","all":700,"small team":66,"small team %":9.4},{"a":"Dortmund","b":"Siegen","all":837,"small team":5,"small team %":0.6},{"a":"Dortmund","b":"Wuppertal","all":1017,"small team":45,"small team %":4.4},{"a":"Duesseldorf","b":"Duisburg-Essen","all":5,"small team":5,"small team %":100.0},{"a":"Duesseldorf","b":"FZ Juelich","all":79,"small team":76,"small team %":96.2},{"a":"Duesseldorf","b":"Koeln","all":19,"small team":19,"small team %":100.0},{"a":"Duesseldorf","b":"Muenster","all":23,"small team":23,"small team %":100.0},{"a":"Duesseldorf","b":"Paderborn","all":1,"small team":1,"small team %":100.0},{"a":"Duesseldorf","b":"RWTH Aachen","all":24,"small team":24,"small team %":100.0},{"a":"Duesseldorf","b":"Siegen","all":1,"small team":1,"small team %":100.0},{"a":"Duesseldorf","b":"Wuppertal","all":1,"small team":1,"small team %":100.0},{"a":"Duisburg-Essen","b":"FZ Juelich","all":127,"small team":126,"small team %":99.2},{"a":"Duisburg-Essen","b":"Koeln","all":27,"small team":25,"small team %":92.6},{"a":"Duisburg-Essen","b":"Muenster","all":9,"small team":9,"small team %":100.0},{"a":"Duisburg-Essen","b":"Paderborn","all":3,"small team":3,"small team %":100.0},{"a":"Duisburg-Essen","b":"RWTH Aachen","all":25,"small team":25,"small team %":100.0},{"a":"Duisburg-Essen","b":"Siegen","all":7,"small team":7,"small team %":100.0},{"a":"FZ Juelich","b":"Koeln","all":136,"small team":135,"small team %":99.3},{"a":"FZ Juelich","b":"Muenster","all":66,"small team":53,"small team %":80.3},{"a":"FZ Juelich","b":"Paderborn","all":7,"small team":7,"small team %":100.0},{"a":"FZ Juelich","b":"RWTH Aachen","all":850,"small team":708,"small team %":83.3},{"a":"FZ Juelich","b":"Siegen","all":12,"small team":3,"small team %":25.0},{"a":"FZ Juelich","b":"Wuppertal","all":185,"small team":113,"small team %":61.1},{"a":"Koeln","b":"Muenster","all":29,"small team":29,"small team %":100.0},{"a":"Koeln","b":"Paderborn","all":3,"small team":3,"small team %":100.0},{"a":"Koeln","b":"RWTH Aachen","all":48,"small team":48,"small team %":100.0},{"a":"Koeln","b":"Siegen","all":3,"small team":3,"small team %":100.0},{"a":"Koeln","b":"Wuppertal","all":9,"small team":9,"small team %":100.0},{"a":"Muenster","b":"Paderborn","all":1,"small team":1,"small team %":100.0},{"a":"Muenster","b":"RWTH Aachen","all":192,"small team":57,"small team %":29.7},{"a":"Muenster","b":"Siegen","all":7,"small team":0,"small team %":0.0},{"a":"Muenster","b":"Wuppertal","all":187,"small team":55,"small team %":29.4},{"a":"Paderborn","b":"RWTH Aachen","all":5,"small team":5,"small team %":100.0},{"a":"Paderborn","b":"Siegen","all":1,"small team":1,"small team %":100.0},{"a":"RWTH Aachen","b":"Siegen","all":123,"small team":18,"small team %":14.6},{"a":"RWTH Aachen","b":"Wuppertal","all":376,"small team":63,"small team %":16.8},{"a":"Siegen","b":"Wuppertal","all":918,"small team":14,"small team %":1.5}],"partner_countries":[{"country_code":"US","country":"United States","works":16844},{"country_code":"GB","country":"United Kingdom","works":13495},{"country_code":"IT","country":"Italy","works":12551},{"country_code":"FR","country":"France","works":12197},{"country_code":"CN","country":"China","works":10713},{"country_code":"CH","country":"Switzerland","works":10604},{"country_code":"ES","country":"Spain","works":9683},{"country_code":"NL","country":"Netherlands","works":9651},{"country_code":"PL","country":"Poland","works":9555},{"country_code":"SE","country":"Sweden","works":8632},{"country_code":"RU","country":"Russia","works":8327},{"country_code":"JP","country":"Japan","works":7698},{"country_code":"AU","country":"Australia","works":7444},{"country_code":"BR","country":"Brazil","works":7430}],"partner_orgs":[{"partner":"Helmholtz Association of German Research Centres","partner_country":"DE","partner_type":"government","works":13494},{"partner":"Centre National de la Recherche Scientifique","partner_country":"FR","partner_type":"government","works":11278},{"partner":"Istituto Nazionale di Fisica Nucleare","partner_country":"IT","partner_type":"government","works":10429},{"partner":"Max Planck Society","partner_country":"DE","partner_type":"nonprofit","works":10077},{"partner":"United States Department of Energy","partner_country":"US","partner_type":"government","works":9516},{"partner":"Chinese Academy of Sciences","partner_country":"CN","partner_type":"government","works":9176},{"partner":"Universit\u00e9 Paris-Saclay","partner_country":"FR","partner_type":"education","works":8550},{"partner":"Institut National de Physique Nucl\u00e9aire et de Physique des Particules","partner_country":"FR","partner_type":"facility","works":8466},{"partner":"Office of Science","partner_country":"US","partner_type":"government","works":8264},{"partner":"Istituto Nazionale di Fisica Nucleare, Laboratori Nazionali di Frascati","partner_country":"IT","partner_type":"facility","works":7732},{"partner":"University of Oxford","partner_country":"GB","partner_type":"education","works":7294},{"partner":"Commissariat \u00e0 l'\u00c9nergie Atomique et aux \u00c9nergies Alternatives","partner_country":"FR","partner_type":"government","works":7214},{"partner":"Universit\u00e9 Paris Cit\u00e9","partner_country":"FR","partner_type":"education","works":7202},{"partner":"UK Research and Innovation","partner_country":"GB","partner_type":"government","works":7147},{"partner":"European Organization for Nuclear Research","partner_country":"CH","partner_type":"facility","works":7140},{"partner":"Science and Technology Facilities Council","partner_country":"GB","partner_type":"government","works":7056},{"partner":"Consejo Superior de Investigaciones Cient\u00edficas","partner_country":"ES","partner_type":"government","works":7005},{"partner":"Istituto Nazionale di Fisica Nucleare, Sezione di Bologna","partner_country":"IT","partner_type":"facility","works":6751},{"partner":"Tsinghua University","partner_country":"CN","partner_type":"education","works":6672},{"partner":"Sorbonne Universit\u00e9","partner_country":"FR","partner_type":"education","works":6509}],"baselines":{"table":[{"scope":"world physics articles","articles":1426046,"top decile %":18.0,"open access %":58.0,"international % (of works with affiliations)":37.1},{"scope":"Germany physics articles","articles":140023,"top decile %":36.7,"open access %":82.1,"international % (of works with affiliations)":75.8},{"scope":"NRW set (this notebook)","articles":26548,"top decile %":42.6,"open access %":83.7,"international % (of works with affiliations)":76.3}],"mega":[{"threshold":">= 50 institutions","world":6683,"Germany":5743,"NRW set":4326,"NRW as % of world":65.0},{"threshold":"> 100 institutions","world":2990,"Germany":2731,"NRW set":2484,"NRW as % of world":83.0},{"threshold":"> 200 institutions","world":1598,"Germany":1428,"NRW set":1345,"NRW as % of world":84.0}]},"stats":{"spearman_top10":0.462,"spearman_top10_p":0.1124,"spearman_fwci":0.429,"median_institutions":5,"mega_count":4327,"mega_pct":16.3,"intl_pct":76.3,"oa_pct":83.7,"top10_pct":42.6,"median_fwci":1.78,"capped_works":5049,"no_nrw_visible":1894,"pairs_connected":74,"pairings_all":12934,"pairings_small":3511}}</script>
+<script>
+(function(){
+"use strict";
+const D = JSON.parse(document.getElementById("analysis-data").textContent);
+const I = D.institutions, S = D.stats;
+const byKey = Object.fromEntries(I.map(o => [o.key, o]));
+const fmt = n => n.toLocaleString("en-GB");
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c;
+                          if (h !== undefined) e.innerHTML = h; return e; };
+
+/* ---------- masthead ---------- */
+document.getElementById("harvestDate").textContent =
+  D.meta.harvested_utc.slice(0,10) + " and " + (D.meta.aggregates_harvested_utc||"").slice(0,10);
+document.getElementById("cappedNote").textContent = fmt(S.no_nrw_visible);
+document.getElementById("rhoInline").textContent = S.spearman_top10.toFixed(2);
+document.getElementById("pInline").textContent = "p = " + S.spearman_top10_p.toFixed(2);
+
+const oa2025 = D.oa_by_year["2025"];
+[["articles", fmt(D.meta.n_works), "physics articles"],
+ ["inst", I.length, "institutions"],
+ ["intl", S.intl_pct + "%", "cross-border co-authorship"],
+ ["mega", S.mega_pct + "%", "teams of 50+ institutions"],
+ ["oa", oa2025 + "%", "openly readable, 2025"],
+ ["rho", S.spearman_top10.toFixed(2), "rank correlation, two readings"]
+].forEach(([k,v,label]) => {
+  const s = el("div","stat");
+  s.append(el("span","v",v), el("span","k",label));
+  document.getElementById("statStrip").append(s);
+});
+
+/* ---------- tables ---------- */
+function table(host, cols, rows, hiRow){
+  const t = el("table");
+  const thead = el("thead"), tr = el("tr");
+  cols.forEach(c => tr.append(el("th", null, c)));
+  thead.append(tr); t.append(thead);
+  const tb = el("tbody");
+  rows.forEach(r => {
+    const row = el("tr");
+    if (hiRow && hiRow(r)) row.className = "hi";
+    r.forEach(v => row.append(el("td", null, v)));
+    tb.append(row);
+  });
+  t.append(tb);
+  document.getElementById(host).append(t);
+}
+
+table("baselineTable",
+  ["Scope","Articles","Top decile %","Open access %","International %"],
+  D.baselines.table.map(r => [r.scope, fmt(r.articles), r["top decile %"],
+                              r["open access %"], r["international % (of works with affiliations)"]]),
+  r => /NRW/.test(r[0]));
+
+table("megaTable",
+  ["Team size","World","Germany","NRW set","NRW share of world"],
+  D.baselines.mega.map(r => [r.threshold, fmt(r.world), fmt(r.Germany),
+                             fmt(r["NRW set"]), r["NRW as % of world"] + "%"]));
+
+table("countryTable",
+  ["Partner country","Co-authored articles"],
+  D.partner_countries.slice(0,12).map(r => [r.country, fmt(r.works)]));
+
+/* ---------- ranking with reorder ---------- */
+const ROWH = 44;
+function buildRanking(hostId, items, footId){
+  const host = document.getElementById(hostId);
+  host.style.height = (items.length * ROWH) + "px";
+  const nodes = {};
+  items.forEach(it => {
+    const li = el("li","rankrow");
+    li.innerHTML =
+      '<span class="r"></span>' +
+      '<span class="n">' + it.label + (it.sub ? ' <small>' + it.sub + '</small>' : '') + '</span>' +
+      '<span class="track"><span class="fill"></span></span>' +
+      '<span class="v"></span>';
+    host.append(li);
+    nodes[it.key] = li;
+  });
+  return function render(mode){
+    host.dataset.mode = mode;
+    const max = Math.max.apply(null, items.map(i => Math.max(i.all, i.small)));
+    const sorted = items.slice().sort((a,b) => b[mode] - a[mode]);
+    const rankAll = {}, rankSmall = {};
+    items.slice().sort((a,b)=>b.all-a.all).forEach((it,i)=> rankAll[it.key]=i+1);
+    items.slice().sort((a,b)=>b.small-a.small).forEach((it,i)=> rankSmall[it.key]=i+1);
+    sorted.forEach((it, i) => {
+      const li = nodes[it.key];
+      li.style.transform = "translateY(" + (i * ROWH) + "px)";
+      li.querySelector(".fill").style.width = (it[mode] / max * 100) + "%";
+      li.querySelector(".r").textContent = i + 1;
+      const move = rankAll[it.key] - rankSmall[it.key];
+      const badge = (mode === "small" && move !== 0)
+        ? ' <span class="delta ' + (move > 0 ? "up" : "down") + '">' +
+          (move > 0 ? "&#9650;" : "&#9660;") + Math.abs(move) + "</span>"
+        : "";
+      li.querySelector(".v").innerHTML = it.fmt(it[mode]) + badge;
+    });
+    if (footId) {
+      document.getElementById(footId).textContent = mode === "small"
+        ? "Arrows show each institution's move against the all-articles order."
+        : "Switch the counting rule to see how far each institution moves.";
+    }
+  };
+}
+
+const rankItems = I.map(o => ({
+  key: o.key, label: o.key, sub: o.kind === "university" ? "" : "centre",
+  all: o.top10_all, small: o.top10_small, fmt: v => v.toFixed(1) + "%"
+}));
+const renderRank = buildRanking("rankList", rankItems, "rankFoot");
+renderRank("all");
+
+const pairItems = D.pairs.slice()
+  .sort((a,b) => Math.max(b.all, b["small team"]) - Math.max(a.all, a["small team"]))
+  .slice(0,10)
+  .map(p => ({ key: p.a + "|" + p.b, label: p.a + " and " + p.b, sub: "",
+               all: p.all, small: p["small team"], fmt: v => fmt(v) }));
+const renderPairs = buildRanking("pairList", pairItems, null);
+renderPairs("all");
+
+function wire(aId, bId, render){
+  const a = document.getElementById(aId), b = document.getElementById(bId);
+  a.addEventListener("click", () => {
+    a.setAttribute("aria-pressed","true"); b.setAttribute("aria-pressed","false"); render("all");
+  });
+  b.addEventListener("click", () => {
+    b.setAttribute("aria-pressed","true"); a.setAttribute("aria-pressed","false"); render("small");
+  });
+}
+wire("btnAll","btnSmall",renderRank);
+wire("btnPairAll","btnPairSmall",renderPairs);
+
+/* ---------- dumbbell ---------- */
+(function(){
+  const host = document.getElementById("dumbbell");
+  const rows = I.slice().sort((a,b) => b.top10_all - a.top10_all);
+  const MAX = 75;
+  rows.forEach(o => {
+    const r = el("div","dumbrow");
+    r.append(el("span","lbl",o.key));
+    const t = el("div","dumbtrack");
+    const lo = Math.min(o.top10_all,o.top10_small), hi = Math.max(o.top10_all,o.top10_small);
+    const bar = el("span","bar");
+    bar.style.left = (lo/MAX*100) + "%"; bar.style.width = ((hi-lo)/MAX*100) + "%";
+    const dAll = el("span","dot all"), dSm = el("span","dot small");
+    dAll.style.left = (o.top10_all/MAX*100) + "%";
+    dSm.style.left  = (o.top10_small/MAX*100) + "%";
+    dAll.title = o.key + ", all articles: " + o.top10_all + "%";
+    dSm.title  = o.key + ", small teams: " + o.top10_small + "%";
+    const ref = el("span","bar");
+    ref.style.cssText = "left:" + (36.7/MAX*100) + "%;width:1px;height:26px;background:var(--muted);opacity:.45";
+    t.append(ref, bar, dAll, dSm);
+    r.append(t);
+    host.append(r);
+  });
+  // The axis sits in a row with the same grid as the data rows, so the ticks
+  // land on the plot area rather than near it.
+  const axRow = el("div","axisrow"), ax = el("div","axis");
+  [0,15,30,45,60,75].forEach(v => {
+    const s = el("span",null,v + "%"); s.style.left = (v/MAX*100) + "%"; ax.append(s);
+  });
+  axRow.append(el("span"), ax);
+  host.append(axRow);
+})();
+
+/* ---------- institution explorer ---------- */
+(function(){
+  const grid = document.getElementById("instGrid"), card = document.getElementById("instCard");
+  function draw(key){
+    const o = byKey[key];
+    const maxProf = Math.max.apply(null, Object.values(o.profile));
+    const prof = Object.entries(o.profile).sort((a,b) => b[1]-a[1]).filter(p => p[1] >= 0.5);
+    card.innerHTML =
+      '<div class="cardhead">' +
+        '<div><h3>' + o.key + '</h3>' +
+        '<p class="eyebrow" style="margin-top:6px">' + o.city + ' &nbsp;/&nbsp; ' + o.kind +
+        ' &nbsp;/&nbsp; <a class="ror" href="https://ror.org/' + o.ror + '"' +
+        ' target="_blank" rel="noopener">ror.org/' + o.ror + '</a></p></div>' +
+        '<p class="mono" style="font-size:.72rem;color:var(--muted);margin:0">' +
+        fmt(o.articles) + ' articles, 2015 to 2025</p>' +
+      '</div>' +
+      '<div class="cardmetrics">' +
+        metric(o.top10_all.toFixed(1) + "%", "Top decile, all",
+               "small teams only: " + o.top10_small.toFixed(1) + "%") +
+        metric(o.median_fwci_all.toFixed(2), "Median FWCI, all",
+               "small teams only: " + o.median_fwci_small.toFixed(2)) +
+        metric(o.intl_pct + "%", "Cross-border", "articles with 2+ countries") +
+        metric(o.oa_pct + "%", "Open access", "whole period") +
+        metric(o.mega_share + "%", "Large collaborations", "teams of 50+ institutions") +
+        metric(o.median_inst, "Median team", "institutions per article") +
+      '</div>' +
+      '<div class="profbars">' +
+        '<p class="eyebrow" style="margin-bottom:6px">Subfield profile, share of its articles</p>' +
+        prof.map(([name,v]) =>
+          '<div class="profrow"><span class="pt">' + name + '</span>' +
+          '<span class="pb"><i style="width:' + (v/maxProf*100) + '%"></i></span>' +
+          '<span class="pv">' + v.toFixed(1) + '</span></div>').join("") +
+      '</div>';
+  }
+  function metric(v,k,sub){
+    return '<div class="metric"><span class="v">' + v + '</span><span class="k">' + k +
+           '</span><span class="sub">' + sub + '</span></div>';
+  }
+  I.forEach(o => {
+    const b = el("button","instbtn",
+      o.key + '<small>' + fmt(o.articles) + ' articles</small>');
+    b.type = "button";
+    b.setAttribute("aria-pressed", o.key === I[0].key ? "true" : "false");
+    b.addEventListener("click", () => {
+      grid.querySelectorAll(".instbtn").forEach(x => x.setAttribute("aria-pressed","false"));
+      b.setAttribute("aria-pressed","true");
+      draw(o.key);
+    });
+    grid.append(b);
+  });
+  draw(I[0].key);
+})();
+
+/* ---------- open access stack ---------- */
+(function(){
+  const order = ["closed","bronze","green","hybrid","gold","diamond"];
+  const col = {closed:"#c9ccd1", bronze:"#b98c5a", green:"#7fa87f",
+               hybrid:"#5b8aa6", gold:"#d6a437", diamond:"var(--accent)"};
+  const stack = document.getElementById("oaStack"), years = document.getElementById("oaYears");
+  Object.keys(D.oa_status_by_year).sort().forEach(y => {
+    const c = el("div","oacol");
+    order.forEach(k => {
+      const v = D.oa_status_by_year[y][k] || 0;
+      const i = el("i");
+      i.style.height = v + "%"; i.style.background = col[k];
+      i.title = y + ", " + k + ": " + v + "%";
+      c.append(i);
+    });
+    stack.append(c);
+    years.append(el("span",null,y.slice(2)));
+  });
+  const lg = document.getElementById("oaLegend");
+  order.slice().reverse().forEach(k => {
+    lg.append(el("span",null,'<i style="background:' + col[k] + '"></i>' + k));
+  });
+})();
+
+/* ---------- questions ---------- */
+(function(){
+  const small = I.filter(o => o.mega_share < 2).map(o => o.key);
+  const big = I.slice().sort((a,b) => b.mega_share - a.mega_share).slice(0,3)
+               .map(o => o.key + " (" + o.mega_share + "%)");
+  const qs = [
+    ["Does a higher position on that first chart mean a better department?",
+     "No, and the switch on this page exists to show why. Move one methodological setting and " +
+     "Dortmund travels from third to tenth while Bielefeld travels from tenth to fourth. Nothing " +
+     "changed in either department. If a ranking can be reshuffled by a decision its authors did " +
+     "not report, the ranking is telling you about the decision as much as about the physics."],
+    ["I want to work in a small group where my own contribution is visible. Where should I look?",
+     "On this evidence, " + small.join(", ") + " publish almost entirely in teams under fifty " +
+     "institutions, so authorship there tends to be legible on a CV. That is a statement about " +
+     "publishing patterns, not about supervision quality, and it should send you to the group " +
+     "pages rather than settle anything."],
+    ["I want to join a large international collaboration. Where is that concentrated?",
+     "The highest shares of large-collaboration output are " + big.join(", ") +
+     ", measured as the percentage of articles with fifty or more contributing institutions. " +
+     "In practice that means ATLAS, CMS, LHCb, Belle II, IceCube, the Pierre Auger Observatory " +
+     "and XENON. NRW groups appear on a large majority of the world's physics papers involving " +
+     "more than two hundred institutions."],
+    ["Why is Forschungszentrum J&uuml;lich here when it is not a university?",
+     "Because leaving it out would misrepresent the region. It is the largest physics research " +
+     "employer in North Rhine-Westphalia and it is the strongest genuine collaboration partner " +
+     "in the whole internal network. Non-university institutes are often absent from university " +
+     "rankings, which is one of the ways those rankings mislead people about Germany. It is " +
+     "marked separately here rather than hidden."],
+    ["Will I be able to publish open access?",
+     "Almost certainly. " + D.oa_by_year["2025"] + " percent of the region's physics articles " +
+     "published in 2025 are openly readable, against 58 percent worldwide. Germany's national " +
+     "publisher agreements through Projekt DEAL cover Wiley, Springer Nature and Elsevier, and " +
+     "roughly a quarter of output now appears in diamond venues, which charge neither readers " +
+     "nor authors."],
+    ["Does this tell me anything about supervision, teaching or how it feels to work there?",
+     "Nothing whatsoever. Bibliometrics measures the paper trail and stops there. It cannot see " +
+     "supervision, group culture, whether contracts get renewed, instrument building, teaching, " +
+     "software, or work that has not been cited yet. Use this to build a shortlist and to ask " +
+     "sharper questions, then talk to people who are actually in the group."],
+    ["Why is there no h-index or journal impact factor here?",
+     "Both are poor tools for comparing institutions. The h-index scales with career length and " +
+     "field size, and the journal impact factor describes a journal rather than any paper in it. " +
+     "The San Francisco Declaration on Research Assessment has argued against using journal " +
+     "metrics as a proxy for the quality of individual work since 2013, and the German Research " +
+     "Foundation is among its signatories."],
+    ["Can I run this for my own field or region?",
+     "Yes, and that is the point of publishing the code. The harvest scripts take a list of " +
+     "OpenAlex institution identifiers and a subject field, so swapping in chemistry, or Bavaria, " +
+     "or a single university, is an edit to one dictionary. The two traps documented on this page " +
+     "will bite you in any field with large collaborations."],
+    ["Am I allowed to reuse this?",
+     "The OpenAlex data underneath is CC0 and nobody, including me, can restrict it. My analysis, " +
+     "code, figures and writing are free for study, teaching and non-commercial research, with " +
+     "credit. Commercial use needs my permission first, so please ask."]
+  ];
+  const host = document.getElementById("faq");
+  qs.forEach(([q,a]) => {
+    const d = el("details");
+    d.innerHTML = "<summary>" + q + "</summary><p>" + a + "</p>";
+    host.append(d);
+  });
+})();
+
+/* ---------- theme ---------- */
+(function(){
+  const btn = document.getElementById("themeToggle"), root = document.documentElement;
+  btn.addEventListener("click", () => {
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const now = root.getAttribute("data-theme") || (dark ? "dark" : "light");
+    root.setAttribute("data-theme", now === "dark" ? "light" : "dark");
+  });
+})();
+})();
+</script>

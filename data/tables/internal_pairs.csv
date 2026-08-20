@@ -1,0 +1,75 @@
+a,b,all,small team,small team %
+Bielefeld,Bochum,60,49,81.7
+Bielefeld,Bonn,17,15,88.2
+Bielefeld,Dortmund,4,3,75.0
+Bielefeld,Duisburg-Essen,5,5,100.0
+Bielefeld,FZ Juelich,12,12,100.0
+Bielefeld,Koeln,1,1,100.0
+Bielefeld,Muenster,14,12,85.7
+Bielefeld,Paderborn,4,4,100.0
+Bielefeld,RWTH Aachen,4,3,75.0
+Bielefeld,Wuppertal,3,2,66.7
+Bochum,Bonn,406,261,64.3
+Bochum,Dortmund,327,84,25.7
+Bochum,Duesseldorf,11,11,100.0
+Bochum,Duisburg-Essen,43,43,100.0
+Bochum,FZ Juelich,147,135,91.8
+Bochum,Koeln,19,19,100.0
+Bochum,Muenster,701,53,7.6
+Bochum,Paderborn,37,37,100.0
+Bochum,RWTH Aachen,310,74,23.9
+Bochum,Siegen,5,2,40.0
+Bochum,Wuppertal,178,44,24.7
+Bonn,Dortmund,1163,39,3.4
+Bonn,Duesseldorf,2,2,100.0
+Bonn,Duisburg-Essen,9,8,88.9
+Bonn,FZ Juelich,486,390,80.2
+Bonn,Koeln,98,98,100.0
+Bonn,Muenster,311,36,11.6
+Bonn,Paderborn,3,3,100.0
+Bonn,RWTH Aachen,464,68,14.7
+Bonn,Siegen,845,16,1.9
+Bonn,Wuppertal,909,64,7.0
+Dortmund,Duesseldorf,2,2,100.0
+Dortmund,Duisburg-Essen,13,12,92.3
+Dortmund,FZ Juelich,23,19,82.6
+Dortmund,Koeln,17,17,100.0
+Dortmund,Muenster,180,44,24.4
+Dortmund,Paderborn,38,38,100.0
+Dortmund,RWTH Aachen,700,66,9.4
+Dortmund,Siegen,837,5,0.6
+Dortmund,Wuppertal,1017,45,4.4
+Duesseldorf,Duisburg-Essen,5,5,100.0
+Duesseldorf,FZ Juelich,79,76,96.2
+Duesseldorf,Koeln,19,19,100.0
+Duesseldorf,Muenster,23,23,100.0
+Duesseldorf,Paderborn,1,1,100.0
+Duesseldorf,RWTH Aachen,24,24,100.0
+Duesseldorf,Siegen,1,1,100.0
+Duesseldorf,Wuppertal,1,1,100.0
+Duisburg-Essen,FZ Juelich,127,126,99.2
+Duisburg-Essen,Koeln,27,25,92.6
+Duisburg-Essen,Muenster,9,9,100.0
+Duisburg-Essen,Paderborn,3,3,100.0
+Duisburg-Essen,RWTH Aachen,25,25,100.0
+Duisburg-Essen,Siegen,7,7,100.0
+FZ Juelich,Koeln,136,135,99.3
+FZ Juelich,Muenster,66,53,80.3
+FZ Juelich,Paderborn,7,7,100.0
+FZ Juelich,RWTH Aachen,850,708,83.3
+FZ Juelich,Siegen,12,3,25.0
+FZ Juelich,Wuppertal,185,113,61.1
+Koeln,Muenster,29,29,100.0
+Koeln,Paderborn,3,3,100.0
+Koeln,RWTH Aachen,48,48,100.0
+Koeln,Siegen,3,3,100.0
+Koeln,Wuppertal,9,9,100.0
+Muenster,Paderborn,1,1,100.0
+Muenster,RWTH Aachen,192,57,29.7
+Muenster,Siegen,7,0,0.0
+Muenster,Wuppertal,187,55,29.4
+Paderborn,RWTH Aachen,5,5,100.0
+Paderborn,Siegen,1,1,100.0
+RWTH Aachen,Siegen,123,18,14.6
+RWTH Aachen,Wuppertal,376,63,16.8
+Siegen,Wuppertal,918,14,1.5

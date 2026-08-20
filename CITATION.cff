@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+title: "Publication and collaboration patterns of NRW physics departments, 2015 to 2025"
+message: "If you use this analysis, please cite it and also cite OpenAlex as the data source."
+type: dataset
+authors:
+  - family-names: Swami
+    given-names: Jeel
+repository-code: "https://github.com/JeelSwami/nrw-physics-bibliometrics"
+url: "https://jeelswami.github.io/nrw-physics-bibliometrics/"
+abstract: >-
+  A bibliometric analysis of twelve North Rhine-Westphalia university physics
+  departments and Forschungszentrum Juelich, covering 26,548 physics articles
+  published between 2015 and 2025 and harvested from the OpenAlex API. The
+  analysis shows that citation-based rankings of these institutions are
+  strongly dependent on how papers from very large collaborations are counted,
+  with a rank correlation of 0.46 between the two defensible treatments.
+keywords:
+  - bibliometrics
+  - scientometrics
+  - research evaluation
+  - OpenAlex
+  - physics
+  - North Rhine-Westphalia
+license: CC-BY-NC-4.0
+date-released: "2026-08-20"
+references:
+  - type: article
+    title: "OpenAlex: A fully-open index of scholarly works, authors, venues, institutions, and concepts"
+    authors:
+      - family-names: Priem
+        given-names: Jason
+      - family-names: Piwowar
+        given-names: Heather
+      - family-names: Orr
+        given-names: Richard
+    year: 2022
+    url: "https://arxiv.org/abs/2205.01833"

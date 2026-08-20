@@ -1,0 +1,106 @@
+{
+  "harvested_utc": "2026-08-18T20:15:22Z",
+  "api": "https://api.openalex.org",
+  "filter": "authorships.institutions.lineage:I887968799|I135140700|I904495901|I200332995|I62318514|I44260953|I180923762|I22465464|I206895457|I167360494|I206945453|I20121455|I171892758,primary_topic.field.id:fields/31,publication_year:2015-2025,type:article",
+  "select": "id,doi,publication_year,publication_date,type,cited_by_count,fwci,citation_normalized_percentile,countries_distinct_count,institutions_distinct_count,open_access,primary_topic,primary_location,authorships,is_retracted,language",
+  "records": 26548,
+  "reported_count": 26548,
+  "institutions": {
+    "RWTH Aachen": {
+      "openalex": "I887968799",
+      "ror": "04xfq0f34",
+      "city": "Aachen",
+      "kind": "university"
+    },
+    "Bonn": {
+      "openalex": "I135140700",
+      "ror": "041nas322",
+      "city": "Bonn",
+      "kind": "university"
+    },
+    "Bochum": {
+      "openalex": "I904495901",
+      "ror": "04tsk2644",
+      "city": "Bochum",
+      "kind": "university"
+    },
+    "Dortmund": {
+      "openalex": "I200332995",
+      "ror": "01k97gp34",
+      "city": "Dortmund",
+      "kind": "university"
+    },
+    "Duisburg-Essen": {
+      "openalex": "I62318514",
+      "ror": "04mz5ra38",
+      "city": "Duisburg/Essen",
+      "kind": "university"
+    },
+    "Duesseldorf": {
+      "openalex": "I44260953",
+      "ror": "024z2rq82",
+      "city": "Duesseldorf",
+      "kind": "university"
+    },
+    "Koeln": {
+      "openalex": "I180923762",
+      "ror": "00rcxh774",
+      "city": "Cologne",
+      "kind": "university"
+    },
+    "Muenster": {
+      "openalex": "I22465464",
+      "ror": "00pd74e08",
+      "city": "Muenster",
+      "kind": "university"
+    },
+    "Siegen": {
+      "openalex": "I206895457",
+      "ror": "02azyry73",
+      "city": "Siegen",
+      "kind": "university"
+    },
+    "Wuppertal": {
+      "openalex": "I167360494",
+      "ror": "00613ak93",
+      "city": "Wuppertal",
+      "kind": "university"
+    },
+    "Paderborn": {
+      "openalex": "I206945453",
+      "ror": "058kzsd48",
+      "city": "Paderborn",
+      "kind": "university"
+    },
+    "Bielefeld": {
+      "openalex": "I20121455",
+      "ror": "02hpadn98",
+      "city": "Bielefeld",
+      "kind": "university"
+    },
+    "FZ Juelich": {
+      "openalex": "I171892758",
+      "ror": "02nv7yv05",
+      "city": "Juelich",
+      "kind": "research centre"
+    }
+  },
+  "note": "OpenAlex is a living database. Re-running this script on a later date will return slightly different counts as records are added, merged and reclassified.",
+  "aggregates_harvested_utc": "2026-08-19T14:22:46Z",
+  "membership_counts": {
+    "RWTH Aachen": 4941,
+    "Bonn": 5441,
+    "Bochum": 3685,
+    "Dortmund": 2815,
+    "Duisburg-Essen": 1015,
+    "Duesseldorf": 937,
+    "Koeln": 3360,
+    "Muenster": 3032,
+    "Siegen": 1614,
+    "Wuppertal": 1869,
+    "Paderborn": 591,
+    "Bielefeld": 1006,
+    "FZ Juelich": 4500
+  },
+  "truncation_note": "Institution membership comes from per-institution OpenAlex queries, not from the authorship arrays in pass one, because those arrays stop at 100 entries per work."
+}

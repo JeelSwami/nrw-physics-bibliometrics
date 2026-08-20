@@ -1,0 +1,39 @@
+Copyright (c) 2026 Jeel Swami
+
+This project, meaning the analysis design, the Jupyter notebook, the harvest
+and build scripts, the figures, the derived data tables and the web
+application in this repository, is licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0).
+
+In plain words:
+
+1. You may read, run, share and adapt this work for study, teaching and
+   research, free of charge, provided you credit Jeel Swami and link to
+   this repository.
+
+2. Commercial use of any part of this work requires prior written
+   permission. Please ask first by opening an issue at
+   https://github.com/JeelSwami/nrw-physics-bibliometrics/issues.
+
+3. The underlying publication records come from OpenAlex, built and
+   operated by OurResearch, and are released by them into the public
+   domain under CC0. That dedication is theirs, not mine, and nothing in
+   this licence restricts it. Anyone is free to take the OpenAlex data,
+   including the copies of it in data/, and use it for any purpose at all,
+   commercial use included. What is licensed above is my own contribution:
+   the way the corpus was defined, the analysis, the code, the figures and
+   the writing.
+
+   If you reuse the data, please credit OpenAlex as its origin, and cite
+   Priem, J., Piwowar, H., and Orr, R. (2022), OpenAlex: A fully-open index
+   of scholarly works, authors, venues, institutions, and concepts,
+   arXiv:2205.01833.
+
+4. Institution records were checked against the Research Organization
+   Registry (ROR), also CC0, and reference metadata was verified through
+   Crossref. Both should be credited as sources where they are relied on.
+
+Full licence text: https://creativecommons.org/licenses/by-nc/4.0/
+
+If you need a different licence for research tooling that builds on the
+scripts here, ask and I will be glad to sort something out.
