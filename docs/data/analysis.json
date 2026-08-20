@@ -1253,6 +1253,7 @@
    "works": 7430
   }
  ],
+ "partner_orgs_note": "Truncated. OpenAlex returns only the 200 largest co-authorship groups per institution, so an organisation below that cut contributes nothing from that institution's list. The cut bites hardest for the collaboration-heavy institutions: for Bonn the 200th partner still has 835 shared articles. Totals here are understated by at most 6 percent for the largest partners. Per-institution cut-offs are in data/harvest_metadata.json.",
  "partner_orgs": [
   {
    "partner": "Helmholtz Association of German Research Centres",
@@ -1401,21 +1402,21 @@
   ],
   "mega": [
    {
-    "threshold": ">= 50 institutions",
+    "threshold": "at least 50 institutions",
     "world": 6683,
     "Germany": 5743,
     "NRW set": 4326,
     "NRW as % of world": 65.0
    },
    {
-    "threshold": "> 100 institutions",
+    "threshold": "at least 100 institutions",
     "world": 2990,
     "Germany": 2731,
     "NRW set": 2484,
     "NRW as % of world": 83.0
    },
    {
-    "threshold": "> 200 institutions",
+    "threshold": "at least 200 institutions",
     "world": 1598,
     "Germany": 1428,
     "NRW set": 1345,

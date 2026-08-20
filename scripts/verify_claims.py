@@ -168,14 +168,68 @@ check("German physics top decile, percent used on the dumbbell",
       b["Germany physics articles"]["top decile %"], 36.7)
 check("36.7 appears on the page", "36.7" in page, True)
 
+# --- threshold labels match the filters that produced them -----------------
+# OpenAlex range filters are exclusive, so "institutions_distinct_count:>199"
+# means at least 200, not more than 200. Mislabelling these once already put
+# the wrong wording on the site, so the labels are checked rather than trusted.
+mega_labels = [r["threshold"] for r in site["baselines"]["mega"]]
+check("threshold labels say 'at least'",
+      all(l.startswith("at least ") for l in mega_labels), True)
+check("no 'more than N institutions' wording survives on the page",
+      re.search(r"more than (\d+|one hundred|two hundred) institutions", page) is None, True)
+check("NRW at-least-200 count", site["baselines"]["mega"][2]["NRW set"], 1345)
+check("NRW share at that threshold, percent",
+      round(1345 / 1598 * 100), 84)
+
 # --- integrity of the published files -------------------------------------
 check("page carries no non-ascii bytes",
       max((ROOT / "docs" / "index.html").read_bytes()) < 128, True)
-check("page has no em dash or en dash", ("—" in page or "–" in page), False)
+EM, EN = "\u2014", "\u2013"
+check("page has no em dash or en dash", (EM in page or EN in page), False)
 check("README has no em dash or en dash",
-      ("—" in readme or "–" in readme), False)
+      (EM in readme or EN in readme), False)
 check("every DOI cited on the page is well formed",
       all(re.match(r"10\.\d{4,9}/\S+$", d) for d in re.findall(r"doi\.org/(10\.\S+?)\"", page)), True)
+
+# --- optional: re-query the API for the hardcoded baselines ----------------
+# The world and Germany figures are literals in the notebook, so they age
+# silently. Run with --live to confirm they still match OpenAlex.
+if "--live" in sys.argv:
+    import requests
+
+    MAILTO = "jeel.swami@outlook.com"
+    S = requests.Session()
+    S.headers.update({"User-Agent": f"nrw-verify/1.0 (mailto:{MAILTO})"})
+
+    def count(filt: str) -> int:
+        r = S.get("https://api.openalex.org/works",
+                  params={"filter": filt, "per-page": 1, "mailto": MAILTO}, timeout=60)
+        r.raise_for_status()
+        return r.json()["meta"]["count"]
+
+    B = "primary_topic.field.id:fields/31,publication_year:2015-2025,type:article"
+    DE = B + ",authorships.institutions.country_code:DE"
+    ids = "|".join(i["openalex"] for i in site["institutions"])
+    NRW = B + f",authorships.institutions.lineage:{ids}"
+    bt = {r["scope"]: r for r in site["baselines"]["table"]}
+    mg = {r["threshold"]: r for r in site["baselines"]["mega"]}
+
+    check("live: world articles", count(B), bt["world physics articles"]["articles"])
+    check("live: world top decile flag",
+          count(B + ",citation_normalized_percentile.is_in_top_10_percent:true"), 256_697)
+    check("live: Germany articles", count(DE), bt["Germany physics articles"]["articles"])
+    check("live: Germany top decile flag",
+          count(DE + ",citation_normalized_percentile.is_in_top_10_percent:true"), 51_444)
+    for label, thr in [("at least 50 institutions", 49),
+                       ("at least 100 institutions", 99),
+                       ("at least 200 institutions", 199)]:
+        q = f",institutions_distinct_count:>{thr}"
+        check(f"live: world, {label}", count(B + q), mg[label]["world"])
+        check(f"live: NRW, {label}", count(NRW + q), mg[label]["NRW set"])
+    # The corpus itself drifts as OpenAlex adds and merges records.
+    drift = count(NRW) - len(works)
+    print(f"note: live NRW count differs from the harvest by {drift:+d} "
+          f"({drift / len(works) * 100:+.3f}%), which is normal database movement.")
 
 # --- report ----------------------------------------------------------------
 failed = [r for r in results if not r[0]]

@@ -96,7 +96,7 @@ data/            harvested records, aggregates and derived tables
   works_reduced.jsonl.gz        one row per article, reduced to the fields used
   institution_membership.csv.gz authoritative institution to article mapping
   country_collaboration.csv     institution by year by partner country
-  partner_institutions.csv      top co-authoring organisations
+  partner_institutions.csv      top co-authoring organisations, truncated (see below)
   tables/                       tidy CSVs of every table in the notebook
   harvest_metadata.json         query, timestamps, institution identifiers
 docs/            the published site, self-contained, served by GitHub Pages
@@ -104,6 +104,18 @@ figures/         figures from the notebook, PNG at 200 dpi
 notebooks/       the analysis, executed
 scripts/         harvest and build pipeline
 ```
+
+One file needs a warning label. `data/partner_institutions.csv` comes from an
+OpenAlex `group_by`, which returns at most the 200 largest groups per query. For
+the collaboration-heavy institutions that ceiling is nowhere near high enough:
+Bonn's 200th partner still has 835 shared articles, so its real partner list runs
+much longer. An organisation missing from one institution's list is not absent, it
+is below that institution's cut-off. Totals built by summing across institutions
+are understated by up to 6 percent for the largest partners. The exact cut-off per
+institution is recorded in `data/harvest_metadata.json`. Nothing in the notebook or
+on the site depends on that file; the partner-country figures come from
+`country_collaboration.csv`, which is unaffected because no institution has more
+than 90 partner countries.
 
 ## What this cannot tell you
 

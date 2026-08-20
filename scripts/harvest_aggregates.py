@@ -181,9 +181,24 @@ def main() -> None:
               ["institution", "partner_id", "partner", "partner_country",
                "partner_type", "partner_ror", "works"])
 
+    # The 200-group ceiling bites hard for the collaboration-heavy institutions,
+    # so record where each list was actually cut. Anyone reusing the file needs
+    # to know that a partner missing from an institution's list is not absent,
+    # it is merely below that institution's cut-off.
+    floors = {}
+    for key in INSTITUTIONS:
+        rows_k = [r["works"] for r in pi if r["institution"] == key]
+        floors[key] = {"groups": len(rows_k), "smallest_partner_kept": min(rows_k) if rows_k else 0}
+    print("  partner list cut-offs:",
+          ", ".join(f"{k} {v['smallest_partner_kept']}" for k, v in floors.items()))
+
     meta = json.loads((DATA / "harvest_metadata.json").read_text(encoding="utf-8"))
     meta["aggregates_harvested_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     meta["membership_counts"] = {k: len(v) for k, v in mem.items()}
+    meta["partner_list_truncation"] = {
+        "reason": "OpenAlex group_by returns at most the 200 largest groups.",
+        "per_institution": floors,
+    }
     meta["truncation_note"] = (
         "Institution membership comes from per-institution OpenAlex queries, not "
         "from the authorship arrays in pass one, because those arrays stop at 100 "

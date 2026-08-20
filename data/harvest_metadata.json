@@ -102,5 +102,38 @@
     "Bielefeld": 1006,
     "FZ Juelich": 4500
   },
-  "truncation_note": "Institution membership comes from per-institution OpenAlex queries, not from the authorship arrays in pass one, because those arrays stop at 100 entries per work."
+  "truncation_note": "Institution membership comes from per-institution OpenAlex queries, not from the authorship arrays in pass one, because those arrays stop at 100 entries per work.",
+  "partner_list_truncation": {
+    "reason": "OpenAlex group_by returns at most the 200 largest groups.",
+    "groups_per_institution": {
+      "Bielefeld": 199,
+      "Bochum": 199,
+      "Bonn": 199,
+      "Dortmund": 199,
+      "Duesseldorf": 199,
+      "Duisburg-Essen": 199,
+      "FZ Juelich": 199,
+      "Koeln": 199,
+      "Muenster": 199,
+      "Paderborn": 199,
+      "RWTH Aachen": 199,
+      "Siegen": 199,
+      "Wuppertal": 199
+    },
+    "smallest_partner_kept": {
+      "Bielefeld": 11,
+      "Bochum": 160,
+      "Bonn": 835,
+      "Dortmund": 820,
+      "Duesseldorf": 7,
+      "Duisburg-Essen": 7,
+      "FZ Juelich": 118,
+      "Koeln": 63,
+      "Muenster": 292,
+      "Paderborn": 3,
+      "RWTH Aachen": 829,
+      "Siegen": 777,
+      "Wuppertal": 797
+    }
+  }
 }

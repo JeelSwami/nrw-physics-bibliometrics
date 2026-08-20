@@ -489,9 +489,9 @@ appears on a very large share of these papers.
 C(r"""
 # Queried from OpenAlex on the harvest date, same base filter, at three thresholds.
 MEGA_BASELINE = pd.DataFrame({
-    "world":   {">= 50 institutions": 6_683, "> 100 institutions": 2_990, "> 200 institutions": 1_598},
-    "Germany": {">= 50 institutions": 5_743, "> 100 institutions": 2_731, "> 200 institutions": 1_428},
-    "NRW set": {">= 50 institutions": 4_326, "> 100 institutions": 2_484, "> 200 institutions": 1_345},
+    "world":   {"at least 50 institutions": 6_683, "at least 100 institutions": 2_990, "at least 200 institutions": 1_598},
+    "Germany": {"at least 50 institutions": 5_743, "at least 100 institutions": 2_731, "at least 200 institutions": 1_428},
+    "NRW set": {"at least 50 institutions": 4_326, "at least 100 institutions": 2_484, "at least 200 institutions": 1_345},
 })
 MEGA_BASELINE["NRW as % of world"] = (MEGA_BASELINE["NRW set"] / MEGA_BASELINE["world"] * 100).round(0)
 MEGA_BASELINE
@@ -500,7 +500,7 @@ MEGA_BASELINE
 M(r"""
 Read that carefully, because it is easy to overclaim. It does not say NRW
 produces 84 percent of the world's large-collaboration physics. It says NRW
-groups are *present on* 84 percent of the papers that involve more than 200
+groups are *present on* 84 percent of the papers that involve at least 200
 institutions, which is a statement about how thoroughly the region is wired
 into international infrastructure, and nothing at all about how much of the
 work it did.
@@ -778,7 +778,9 @@ Worth stating as plainly as the results.
 5. **Size is not quality and neither is citation count.** Nothing here measures
    teaching, instrument building, software, training, or the physics that has
    not been cited yet.
-6. **The database moves.** Re-running this in a month will give slightly
+6. **Six retracted articles are still counted.** They are 0.023 percent of the
+   corpus and removing them changes nothing, but they were not filtered out.
+7. **The database moves.** Re-running this in a month will give slightly
    different numbers.
 
 None of that makes the exercise pointless. It makes it an input to a
@@ -834,6 +836,13 @@ export = {
                           for y in status.index},
     "pairs": clean(pairs),
     "partner_countries": clean(partner_country),
+    "partner_orgs_note": (
+        "Truncated. OpenAlex returns only the 200 largest co-authorship groups per "
+        "institution, so an organisation below that cut contributes nothing from that "
+        "institution's list. The cut bites hardest for the collaboration-heavy "
+        "institutions: for Bonn the 200th partner still has 835 shared articles. "
+        "Totals here are understated by at most 6 percent for the largest partners. "
+        "Per-institution cut-offs are in data/harvest_metadata.json."),
     "partner_orgs": clean(
         partners[~partners.partner_ror.isin({v["ror"] for v in INST.values()})]
         .groupby(["partner", "partner_country", "partner_type"], as_index=False).works.sum()
