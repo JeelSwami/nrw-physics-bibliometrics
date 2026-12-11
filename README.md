@@ -146,9 +146,8 @@ Method follows the scientometrics literature, in particular the Leiden Manifesto
 on counting methods (2015). Full reference list with DOIs is in the notebook and
 on the site.
 
-Built with Python, pandas, NumPy, SciPy, Matplotlib and Jupyter. Claude Code
-assisted with drafting and code review. The analysis design and the
-conclusions are mine.
+Built with Python, pandas, NumPy, SciPy, Matplotlib and Jupyter. The analysis design and
+the conclusions are mine.
 
 ## Licence
 

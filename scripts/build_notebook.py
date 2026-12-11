@@ -935,7 +935,7 @@ linked from the web version of this report.
   [sfdora.org](https://sfdora.org)
 
 **Software:** Python, pandas, NumPy, SciPy, Matplotlib, Jupyter, requests.
-Claude Code assisted with drafting and code review. The analysis design, the
+The analysis design, the
 methodological decisions and the conclusions are mine.
 
 **Licence.** The OpenAlex data underneath is CC0 and stays CC0. My code,
