@@ -8,8 +8,8 @@ authors:
 repository-code: "https://github.com/JeelSwami/nrw-physics-bibliometrics"
 url: "https://jeelswami.github.io/nrw-physics-bibliometrics/"
 abstract: >-
-  A bibliometric analysis of twelve North Rhine-Westphalia university physics
-  departments and Forschungszentrum Juelich, covering 26,548 physics articles
+  A bibliometric analysis of the physics-classified output of twelve North
+  Rhine-Westphalia universities and Forschungszentrum Juelich, covering 26,548 physics articles
   published between 2015 and 2025 and harvested from the OpenAlex API. The
   analysis shows that citation-based rankings of these institutions are
   strongly dependent on how papers from very large collaborations are counted,
